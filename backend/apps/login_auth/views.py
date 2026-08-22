@@ -1,5 +1,3 @@
-from django.contrib.auth import authenticate, login, logout, password_validation
-from django.core.exceptions import ValidationError
 from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.decorators import (
     api_view,
@@ -11,7 +9,6 @@ from rest_framework.response import Response
 from rest_framework.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
-    HTTP_400_BAD_REQUEST,
     HTTP_403_FORBIDDEN,
 )
 
@@ -22,6 +19,7 @@ from .serializers import (
     UserReturnSerializer,
     UserSerializer,
 )
+from .services.user_service import UserService
 
 # Create your views here.
 
@@ -55,23 +53,9 @@ def login_view(request):
         serializer = UserLoginSerializer(data=request.data, partial=False)
         serializer.is_valid(raise_exception=True)
 
-        data = serializer.validated_data
-
-        password = data["password"]
-        email = data["email"]
-
-        user = authenticate(request=request, email=email, password=password)
-
-        if not user.is_active:
-            return Response(
-                {
-                    "message": "This account is inactive.",
-                },
-                status=HTTP_403_FORBIDDEN,
-            )
+        user = UserService.login(request, serializer.validated_data)
 
         if user is not None:
-            login(request, user)
             return Response(
                 {
                     "message": "User authenticated successfully",
@@ -82,7 +66,7 @@ def login_view(request):
         else:
             return Response(
                 {
-                    "message": "User does not exist",
+                    "message": "The account could not be accessed.",
                 },
                 status=HTTP_403_FORBIDDEN,
             )
@@ -94,13 +78,21 @@ def login_view(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def logout_view(request):
-    logout(request)
+    UserService.logout(request)
     return Response(
         {
             "message": "successfully logged out",
         },
         status=HTTP_200_OK,
     )
+
+
+@api_view(["GET"])
+@authentication_classes([SessionAuthentication, BasicAuthentication])
+@permission_classes([IsAdminUser])
+def all_view(request):
+    users = UserService.get_all()
+    return Response(UserReturnSerializer(users, many=True).data, status=HTTP_200_OK)
 
 
 @api_view(["PATCH"])
@@ -134,21 +126,23 @@ def change_password_view(request):
     serializer = UserLoginSerializer(data=request.data, partial=False)
     serializer.is_valid(raise_exception=True)
 
-    data = serializer.validated_data
-
-    new_password = data["password"]
-    email = data["email"]
-
-    try:
-        password_validation.validate_password(new_password)
-    except ValidationError as e:
-        raise ValueError("Password validation error: " + str(e))
-    user = User.objects.get(email=email)
-    user.set_password(new_password)
-    user.save()
+    UserService.change_password(serializer.validated_data)
     return Response(
         {
             "message": "successfully changed password",
+        },
+        status=HTTP_200_OK,
+    )
+
+
+@api_view(["GET"])
+@authentication_classes([SessionAuthentication, BasicAuthentication])
+@permission_classes([IsAuthenticated])
+def delete_view(request):
+    UserService.delete(request.user.id)
+    return Response(
+        {
+            "message": "User deleted successfully",
         },
         status=HTTP_200_OK,
     )

@@ -10,4 +10,6 @@ urlpatterns = [
     path("logged-user", views.get_logged_user_view, name="Get Logged User"),
     path("edit", views.edit_user_view, name="Edit User"),
     path("edit/<int:user_id>", views.edit_user_admin_view, name="Edit User"),
+    path("delete", views.delete_view, name="Delete User"),
+    path("all", views.all_view, name="List all Users"),
 ]

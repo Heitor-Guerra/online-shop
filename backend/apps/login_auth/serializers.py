@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import User
+from .services.user_service import UserService
 
 
 # Kinda of dto equivalent
@@ -11,19 +12,10 @@ class UserSerializer(serializers.Serializer):
     full_name = serializers.CharField()
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        return UserService.save(validated_data)
 
     def update(self, instance, validated_data):
-        password = validated_data.pop("password", None)
-
-        for field, value in validated_data.items():
-            setattr(instance, field, value)
-
-        if password:
-            instance.set_password(password)
-
-        instance.save()
-        return instance
+        return UserService.update(instance, validated_data)
 
 
 class UserReturnSerializer(serializers.Serializer):
@@ -48,13 +40,4 @@ class UserEditAdminSerializer(serializers.Serializer):
     is_superuser = serializers.BooleanField()
 
     def update(self, instance, validated_data):
-        password = validated_data.pop("password", None)
-
-        for field, value in validated_data.items():
-            setattr(instance, field, value)
-
-        if password:
-            instance.set_password(password)
-
-        instance.save()
-        return instance
+        return UserService.update(instance, validated_data)
