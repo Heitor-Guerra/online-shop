@@ -10,6 +10,10 @@ class UserService:
         return User.objects.all()
 
     @staticmethod
+    def get_by_id(id):
+        return User.objects.get(pk=id)
+
+    @staticmethod
     def save(data):
         return User.objects.create_user(**data)
 
@@ -63,6 +67,5 @@ class UserService:
         user.save()
 
     @staticmethod
-    def delete(id):
-        user = User.objects.get(pk=id)
+    def delete(user):
         user.delete()

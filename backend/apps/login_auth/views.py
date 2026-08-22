@@ -9,10 +9,10 @@ from rest_framework.response import Response
 from rest_framework.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
+    HTTP_400_BAD_REQUEST,
     HTTP_403_FORBIDDEN,
 )
 
-from .models import User
 from .serializers import (
     UserEditAdminSerializer,
     UserLoginSerializer,
@@ -27,11 +27,11 @@ from .services.user_service import UserService
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def create_user_view(request):
-    try:
-        # If I do not pass a model to the serializer, it tries to create on save
-        serializer = UserSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
+    # If I do not pass a model to the serializer, it tries to create on save
+    serializer = UserSerializer(data=request.data, partial=True)
+    serializer.is_valid(raise_exception=True)
 
+    try:
         user = serializer.save()
 
         return Response(
@@ -41,38 +41,38 @@ def create_user_view(request):
             },
             status=HTTP_201_CREATED,
         )
-
-    except Exception as e:
-        return Response({"error": str(e)}, status=400)
+    except Exception:
+        return Response(
+            {
+                "message": "Could not create the user",
+            },
+            status=HTTP_400_BAD_REQUEST,
+        )
 
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def login_view(request):
-    try:
-        serializer = UserLoginSerializer(data=request.data, partial=False)
-        serializer.is_valid(raise_exception=True)
+    serializer = UserLoginSerializer(data=request.data, partial=False)
+    serializer.is_valid(raise_exception=True)
 
-        user = UserService.login(request, serializer.validated_data)
+    user = UserService.login(request, serializer.validated_data)
 
-        if user is not None:
-            return Response(
-                {
-                    "message": "User authenticated successfully",
-                    "id": user.id,
-                },
-                status=HTTP_200_OK,
-            )
-        else:
-            return Response(
-                {
-                    "message": "The account could not be accessed.",
-                },
-                status=HTTP_403_FORBIDDEN,
-            )
-
-    except Exception as e:
-        return Response({"error": str(e)}, status=400)
+    if user is not None:
+        return Response(
+            {
+                "message": "User authenticated successfully",
+                "id": user.id,
+            },
+            status=HTTP_200_OK,
+        )
+    else:
+        return Response(
+            {
+                "message": "The account could not be accessed.",
+            },
+            status=HTTP_403_FORBIDDEN,
+        )
 
 
 @api_view(["GET"])
@@ -101,12 +101,20 @@ def all_view(request):
 def edit_user_admin_view(request, user_id):
 
     # If I do not pass a model to the serializer, it tries to update on save
-    user = User.objects.get(pk=user_id)
+    user = UserService.get_by_id(user_id)
     serializer = UserEditAdminSerializer(user, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
 
-    serializer.save()
-    return Response(UserReturnSerializer(serializer.data).data, status=HTTP_200_OK)
+    try:
+        serializer.save()
+        return Response(UserReturnSerializer(serializer.data).data, status=HTTP_200_OK)
+    except Exception:
+        return Response(
+            {
+                "message": "Could not update the user",
+            },
+            status=HTTP_400_BAD_REQUEST,
+        )
 
 
 @api_view(["PATCH"])
@@ -116,8 +124,16 @@ def edit_user_view(request):
     serializer = UserSerializer(request.user, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
 
-    serializer.save()
-    return Response(UserReturnSerializer(serializer.data).data, status=HTTP_200_OK)
+    try:
+        serializer.save()
+        return Response(UserReturnSerializer(serializer.data).data, status=HTTP_200_OK)
+    except Exception:
+        return Response(
+            {
+                "message": "Could not update the user",
+            },
+            status=HTTP_400_BAD_REQUEST,
+        )
 
 
 @api_view(["PATCH"])
@@ -126,26 +142,43 @@ def change_password_view(request):
     serializer = UserLoginSerializer(data=request.data, partial=False)
     serializer.is_valid(raise_exception=True)
 
-    UserService.change_password(serializer.validated_data)
-    return Response(
-        {
-            "message": "successfully changed password",
-        },
-        status=HTTP_200_OK,
-    )
+    try:
+        UserService.change_password(serializer.validated_data)
+        return Response(
+            {
+                "message": "successfully changed password",
+            },
+            status=HTTP_200_OK,
+        )
+    except Exception:
+        return Response(
+            {
+                "message": "Could not change user's password",
+            },
+            status=HTTP_400_BAD_REQUEST,
+        )
 
 
-@api_view(["GET"])
+@api_view(["DELETE"])
 @authentication_classes([SessionAuthentication, BasicAuthentication])
 @permission_classes([IsAuthenticated])
 def delete_view(request):
-    UserService.delete(request.user.id)
-    return Response(
-        {
-            "message": "User deleted successfully",
-        },
-        status=HTTP_200_OK,
-    )
+
+    try:
+        UserService.delete(request.user)
+        return Response(
+            {
+                "message": "User deleted successfully",
+            },
+            status=HTTP_200_OK,
+        )
+    except Exception:
+        return Response(
+            {
+                "message": "Could not delete the user",
+            },
+            status=HTTP_400_BAD_REQUEST,
+        )
 
 
 @api_view(["GET"])
