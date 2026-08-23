@@ -8,6 +8,7 @@ from .models import User
 # Classes that show up on admin dashboard
 
 
+@admin.register(User)
 class CustomUserAdmin(UserAdmin):
     model = User
     list_display = ["email", "full_name", "is_staff"]
@@ -46,6 +47,3 @@ class CustomUserAdmin(UserAdmin):
             },
         ),
     )
-
-
-admin.site.register(User, CustomUserAdmin)

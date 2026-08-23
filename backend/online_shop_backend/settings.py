@@ -18,6 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+USE_TZ = True
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-ph@x--box4y6m#uzk7o(vs2!x1yed5yh1moie8sw1*k0^cpui^"
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.login_auth",
     "apps.items",
+    "apps.order",
 ]
 
 MIDDLEWARE = [

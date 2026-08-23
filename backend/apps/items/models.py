@@ -23,7 +23,7 @@ class Item(models.Model):
     selled = models.IntegerField(null=False)
     stock = models.IntegerField(null=False)
 
-    categories = models.ManyToManyField(Category)
+    categories = models.ManyToManyField(Category, related_name="items")
 
     class Meta:
         ordering = ["brand", "name"]
