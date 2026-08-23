@@ -4,6 +4,12 @@ Frontend application for an online shop built with Vite, React, TypeScript, and 
 
 -----------
 
+## Warning
+
+The project is kind of unfinished. It would have a page for admins to Create, Edit and Delete items/categorie. It would also show some information on most selled items, etc... These kinds of things, for now, you can check at backend admin dashboard.
+
+-----------
+
 ## Requirements
 
 - Node.js 24 

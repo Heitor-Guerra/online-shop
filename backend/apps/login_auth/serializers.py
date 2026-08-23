@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-from .models import User
 from .services.user_service import UserService
 
 

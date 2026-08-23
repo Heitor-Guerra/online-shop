@@ -11,6 +11,7 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { Link as RouterLink } from "react-router-dom";
+import {logout } from "../../services/authService"
 import { useState } from "react";
 
 
@@ -27,11 +28,13 @@ function Header({
 
   const [search, setSearch] = useState("");
 
-  function handleSearchSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
+  const handleSearchSubmit = ( event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSearch?.(search);
+  }
+
+  const handleLogout = async () => {
+    await logout();
   }
 
   return (
@@ -93,6 +96,17 @@ function Header({
             className="text-white"
           >
             Orders
+          </Button>
+
+          <Button
+            component={RouterLink}
+            variant="outlined"
+            onClick={handleLogout}
+            to="/login"
+            color="inherit"
+            className="text-white"
+          >
+            Logout
           </Button>
 
           <IconButton
