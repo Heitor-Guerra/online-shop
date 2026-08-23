@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
-import ProtectedRoute from "./pages/ProtectedRoute"
 import AuthPage from "./pages/AuthPage"
 import CartPage from "./pages/CartPage"
 import ShopPage from "./pages/ShopPage"
@@ -13,12 +12,10 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<AuthPage />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<ShopPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/cart" element={<CartPage />} />
-          </Route>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<ShopPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/cart" element={<CartPage />} />
         </Route>
 
       </Routes>

@@ -1,14 +1,25 @@
 import { useState } from 'react'
-import { Outlet } from "react-router-dom";
 import Header from "./Header"
 import Sidebar from "./Sidebar"
 import { Box, Typography } from '@mui/material';
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useLoggedUser } from "../../hooks/useLoggedUser";
 
 function AppLayout() {
   const [cartItems, setCartItems] = useState<number[]>();
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const { user, loading, error } = useLoggedUser()
 
+  {/* Auth redirecting */ }
+
+  const location = useLocation()
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+  if (error) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
 
   const selectCategory = (categoryId: number | null) => {
     setSelectedCategoryId(categoryId)
