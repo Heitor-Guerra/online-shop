@@ -22,6 +22,7 @@ class Item(models.Model):
     price = models.FloatField(null=False)
     selled = models.IntegerField(null=False)
     stock = models.IntegerField(null=False)
+    image_url = models.CharField(null=False)
 
     categories = models.ManyToManyField(Category, related_name="items")
 

@@ -23,6 +23,7 @@ class ItemSerializer(serializers.Serializer):
     price = serializers.FloatField()
     selled = serializers.IntegerField()
     stock = serializers.IntegerField()
+    image_url = serializers.CharField()
 
     categories = CategorySerializer(many=True)
 
@@ -33,9 +34,3 @@ class ItemSerializer(serializers.Serializer):
     @transaction.atomic
     def update(self, instance, data):
         return ItemService.update(instance, data)
-
-
-class CategorySearchSerializer(serializers.Serializer):
-    id = serializers.PrimaryKeyRelatedField(read_only=True)
-    name = serializers.CharField()
-    items = ItemSerializer(many=True)

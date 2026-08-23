@@ -1,3 +1,5 @@
+from django.db.models import Q
+
 from ..models import Category, Item
 
 
@@ -13,6 +15,12 @@ class ItemService:
     @staticmethod
     def get_by_id(id):
         return Item.objects.get(pk=id)
+
+    @staticmethod
+    def search_name(name_or_brand):
+        return Item.objects.filter(
+            Q(name__icontains=name_or_brand) | Q(brand__icontains=name_or_brand)
+        )
 
     @staticmethod
     def save(data):

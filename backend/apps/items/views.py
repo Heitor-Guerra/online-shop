@@ -11,7 +11,6 @@ from rest_framework.status import (
 )
 
 from apps.items.serializers import (
-    CategorySearchSerializer,
     CategorySerializer,
     ItemSerializer,
 )
@@ -66,6 +65,14 @@ def get_all_items_view(request):
 @permission_classes([AllowAny])
 def get_all_available_items_view(request):
     items = ItemService.get_all_available()
+
+    return Response(ItemSerializer(items, many=True).data, status=HTTP_200_OK)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def get_search_items_view(request, name):
+    items = ItemService.search_name(name)
 
     return Response(ItemSerializer(items, many=True).data, status=HTTP_200_OK)
 
@@ -146,10 +153,11 @@ def create_category_view(request):
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
-def get_category_view(request, id):
+def get_search_category_view(request, id):
     category = CategoryService.get_by_id(id)
+    items = category.items.all()
 
-    return Response(CategorySearchSerializer(category).data, status=HTTP_200_OK)
+    return Response(ItemSerializer(items, many=True).data, status=HTTP_200_OK)
 
 
 @api_view(["GET"])
