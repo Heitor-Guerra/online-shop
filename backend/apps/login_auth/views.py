@@ -33,7 +33,6 @@ def create_user_view(request):
 
     try:
         user = serializer.save()
-        login_view(request)
 
         return Response(
             {

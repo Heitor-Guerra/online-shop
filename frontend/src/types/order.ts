@@ -1,4 +1,10 @@
+import type { Address } from "./address"
+
 export interface OrderItem {
-  itemId: number;
+  item: number;
   quantity: number
+}
+
+export interface CreateOrderRequest extends Address {
+  items: OrderItem[];
 }

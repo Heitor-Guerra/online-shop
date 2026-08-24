@@ -4,12 +4,25 @@ import Sidebar from "./Sidebar"
 import { Box, Typography } from '@mui/material';
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useLoggedUser } from "../../hooks/useLoggedUser";
+import type { OrderItem } from '../../types/order';
+
+
+type LayoutContextType = {
+  search: string;
+  selectedCategoryId: number | null;
+  addToCart: (item: OrderItem) => void;
+  cartItems: OrderItem[];
+  increaseQuantity: (item: OrderItem) => void;
+  decreaseQuantity: (item: OrderItem) => void;
+  removeItem: (item: OrderItem) => void;
+  clearCart: () => void;
+};
 
 function AppLayout() {
-  const [cartItems, setCartItems] = useState<number[]>();
+  const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
-  const { user, loading, error } = useLoggedUser()
+  const { loading, error } = useLoggedUser()
 
   {/* Auth redirecting */ }
 
@@ -26,12 +39,56 @@ function AppLayout() {
     setSearch("")
   }
 
-  const addToCart = (itemId: number) => {
+  const addToCart = (item: OrderItem) => {
     setCartItems((prevItems) => {
       const currentItems = prevItems || [];
-      return [...currentItems, itemId];
+      return [...currentItems, item];
     });
   };
+
+  const increaseQuantity = (itemToBeIncreased: OrderItem) => {
+    setCartItems((items) =>
+      items.map((item) =>
+        item === itemToBeIncreased
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
+  };
+
+  const decreaseQuantity = (itemToBeDecreased: OrderItem) => {
+    setCartItems((items) =>
+      items
+        .map((item) =>
+          item === itemToBeDecreased
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const removeItem = (itemRemoved: OrderItem) => {
+    setCartItems((items) =>
+      items.filter((item) => item !== itemRemoved)
+    );
+  };
+
+  const clearCart = () => {
+    setCartItems([])
+  }
+
+
+  const context: LayoutContextType = {
+    search,
+    selectedCategoryId,
+    addToCart,
+    cartItems,
+    increaseQuantity,
+    decreaseQuantity,
+    removeItem,
+    clearCart
+  }
 
   return (
     <>
@@ -62,7 +119,7 @@ function AppLayout() {
 
       {/* Since It uses outlet, It's necessary to pass context to the pages */}
       <Box component="main" className="ml-72 min-h-screen p-4 pt-20">
-        <Outlet context={{ search, selectedCategoryId, addToCart }} />
+        <Outlet context={context} />
       </Box>
 
     </>

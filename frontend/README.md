@@ -4,12 +4,6 @@ Frontend application for an online shop built with Vite, React, TypeScript, and 
 
 -----------
 
-## Warning
-
-The project is kind of unfinished. It would have a page for admins to Create, Edit and Delete items/categorie. It would also show some information on most selled items, etc... These kinds of things, for now, you can check at backend admin dashboard.
-
------------
-
 ## Requirements
 
 - Node.js 24 
@@ -106,3 +100,10 @@ http://127.0.0.1:8000/
 `
 
 If the backend uses a different URL, update the VITE_API_URL value in the .env file and restart the development server.
+
+-----------
+
+## Advise
+
+The project is kind of unfinished. It would have some more things, like a page for the users to see their order, and a page for admins to Create, Edit and Delete items/categorie. 
+The Django admin dashboard works great, though.

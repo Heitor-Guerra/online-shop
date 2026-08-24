@@ -23,4 +23,5 @@ urlpatterns = [
     path("user/", include("apps.login_auth.urls")),
     path("item/", include("apps.items.urls")),
     path("order/", include("apps.order.urls")),
+    path("csrf/", include("csrf.urls")),
 ]

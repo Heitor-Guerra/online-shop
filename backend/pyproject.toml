@@ -8,6 +8,7 @@ dependencies = [
     "django>=6.1",
     "django-stubs>=6.1.0",
     "djangorestframework>=3.18.0",
+    "gunicorn>=26.1.0",
 ]
 
 [tool.pyright]

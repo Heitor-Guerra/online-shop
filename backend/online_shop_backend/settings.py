@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.login_auth",
     "apps.items",
     "apps.order",
+    "csrf",
 ]
 
 MIDDLEWARE = [
@@ -136,3 +137,14 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",
+]
+
+CORS_ALLOW_CREDENTIALS = True

@@ -35,7 +35,7 @@ function ItemCard({ item, onAddToCart }: ItemCardProps) {
   };
 
   const handleAdd = () => {
-    onAddToCart({itemId: item.id, quantity: qty})
+    onAddToCart({item: item.id, quantity: qty})
   };
 
   return (
